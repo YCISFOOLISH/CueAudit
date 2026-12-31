@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+demo_run/
+demo-output*/
+*.f32

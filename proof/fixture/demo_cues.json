@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "cues": [
+    {
+      "id": "C01",
+      "label": "Correct cue",
+      "expected_audio_s": 1.0,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C02",
+      "label": "Distractor exactly on beat, intended region late",
+      "expected_audio_s": 2.6,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C03",
+      "label": "Intentional visual lead (100 ms)",
+      "expected_audio_s": 4.3,
+      "intentional_offset_ms": -100,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C04",
+      "label": "Two comparable picture peaks",
+      "expected_audio_s": 6.0,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C05",
+      "label": "Missing picture event; off-ROI distractor",
+      "expected_audio_s": 7.6,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C06",
+      "label": "Two comparable audio clicks",
+      "expected_audio_s": 9.2,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.75,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C07",
+      "label": "Both media events shifted 100 ms",
+      "expected_audio_s": 10.6,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    },
+    {
+      "id": "C08",
+      "label": "Observed picture 100 ms too early",
+      "expected_audio_s": 11.3,
+      "intentional_offset_ms": 0,
+      "tolerance_ms": 40,
+      "plan_tolerance_ms": 40,
+      "ambiguity_ratio": 0.85,
+      "audio": {
+        "feature": "energy_onset",
+        "window_ms": 220,
+        "threshold": 0.08,
+        "min_separation_ms": 50
+      },
+      "visual": {
+        "feature": "luma_rise",
+        "roi": [
+          0.09,
+          0.27,
+          0.36,
+          0.48
+        ],
+        "window_ms": 220,
+        "threshold": 0.12,
+        "min_separation_ms": 70
+      }
+    }
+  ]
+}
