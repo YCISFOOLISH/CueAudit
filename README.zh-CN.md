@@ -1,5 +1,28 @@
 # CueAudit 音画契约审计器
 
+**v0.2：从音画契约审计扩展为本地视频交付质检。** 不需要先编写 cue JSON 就能检查已导出的 MP4/MKV 等视频；仍保留原有精确音画契约功能。
+
+```shell
+python -m pip install .
+cueaudit inspect --media render.mp4 --out qc_report
+cueaudit inspect --media render.mp4 --subtitles captions.srt --expect-audio --out delivery_report --strict
+```
+
+FFmpeg/ffprobe 必须已安装。也可在安装 requirements.txt 后运行 `python cueaudit.py inspect`。输出独立 HTML 和 JSON，注明视频哈希、实际帧时间与待复核区间。源视频与字幕正文不复制、不上传。
+
+- 黑画面（默认 ≥0.5 秒）、近乎静止画面（≥2 秒）。
+- 实际解码帧时间戳间隔异常（超过中位间隔 3 倍，仅供复核，不能把 VFR 判断成卡顿）。
+- 静音区间（默认低于 −50 dB 且 ≥2 秒）、整轨综合响度 LUFS、真实峰值 dBTP。
+- 外部 UTF-8 SRT：时间倒序、重叠、超出正片、过短和字符阅读速率。
+- 只有明确要求音频时，无音轨才记为错误。
+
+黑帧、静止、静音都可能是创作意图；报告只提供可观测证据，不宣称是缺陷。默认阈值不是平台标准，可自行配置。 `--strict` 在报告写完后对任何待复核项或明确规则错误返回 3；一般模式返回 0。真实音画同步仍用已有 `audit --cues`，不会从静音或镜头变化猜测口型、歌词或音乐节奏。
+
+**体验：** `cueaudit demo --out demo_run` 后运行 `cueaudit inspect --media demo_run/fixture/synthetic_fixture.mp4 --subtitles examples/preflight-demo.srt --out preflight_demo`。此演示是合成素材，故意存在静止、稀疏点击及快字幕问题；不是商业项目实测。
+
+## 高级：原音画契约审计
+
+
 **不是自动剪辑，也不是普通节拍检测器。** 动画导演提前声明哪段声音对应哪一处画面变化、是否提前蓄力或延后收势。工具从导出的真实 MP4 中读实际解码帧与音频采样，并检验局部信号是否和这个“契约”一致。没有确定证据就写 `REVIEW`，不强行猜一个卡点。
 
 例如：画面中央红色多边形应在声音瞬态前 100 毫秒发生有效明度变化；另一个区域在同一时刻闪烁并不能算正确。程序输出每个事件的真实时间、帧差、计划偏移、候选分值、局部曲线以及真实解码邻帧图。允许故意提前；避免只看渲染代码或时间轴标记就说合格。

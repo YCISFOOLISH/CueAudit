@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 AUDIO_BIN_S = 0.005
 MAX_CUES = 500
 FEATURES_V = {"luma_rise", "luma_drop", "motion_peak", "red_rise"}
@@ -390,13 +390,35 @@ def fixture(out:Path):
     return media,out/'demo_cues.json'
 
 def main(argv=None):
-    parser=argparse.ArgumentParser(prog='cueaudit',description='Audit declared A/V feature cues against decoded timestamps and actual frame evidence.')
+    parser=argparse.ArgumentParser(prog='cueaudit',description='Local video preflight and decoded A/V cue-contract audit.')
+    parser.add_argument('--version',action='version',version=f'CueAudit {VERSION}')
     commands=parser.add_subparsers(dest='command',required=True)
     a=commands.add_parser('audit');a.add_argument('--media',required=True,type=Path);a.add_argument('--cues',required=True,type=Path);a.add_argument('--out',required=True,type=Path);a.add_argument('--width',type=int,default=192);a.add_argument('--threads',type=int,default=1);a.add_argument('--video-stream',type=int);a.add_argument('--audio-stream',type=int);a.add_argument('--tempdir',type=Path);a.add_argument('--strict',action='store_true',help='Return exit code 3 if any cue is not PASS, after writing reports.')
+    q=commands.add_parser('inspect',help='Scan a rendered video for common delivery review observations; no cue contract needed.')
+    q.add_argument('--media',required=True,type=Path);q.add_argument('--out',required=True,type=Path)
+    q.add_argument('--subtitles',type=Path,help='Optional external UTF-8 SRT.')
+    q.add_argument('--video-stream',type=int);q.add_argument('--audio-stream',type=int)
+    q.add_argument('--expect-audio',action='store_true');q.add_argument('--threads',type=int,default=1)
+    q.add_argument('--black-s',type=float,default=.5);q.add_argument('--freeze-s',type=float,default=2.)
+    q.add_argument('--silence-s',type=float,default=2.);q.add_argument('--silence-db',type=float,default=-50.)
+    q.add_argument('--peak-db',type=float,default=-1.);q.add_argument('--lufs-min',type=float,default=-30.)
+    q.add_argument('--lufs-max',type=float,default=-10.);q.add_argument('--min-sub-s',type=float,default=1.)
+    q.add_argument('--max-cps',type=float,default=20.);q.add_argument('--gap-factor',type=float,default=3.)
+    q.add_argument('--strict',action='store_true',help='Exit 3 on explicit errors or review observations after writing the report.')
     f=commands.add_parser('fixture');f.add_argument('--out',required=True,type=Path)
     d=commands.add_parser('demo');d.add_argument('--out',required=True,type=Path)
     args=parser.parse_args(argv)
     try:
+        if args.command=='inspect':
+            from mediaqc import inspect, QCError
+            try:
+                opts=vars(args).copy()
+                for key in ('command','media','out','strict'):opts.pop(key)
+                report=inspect(args.media,args.out,**opts)
+            except QCError as exc:
+                raise AuditError(str(exc)) from exc
+            print(json.dumps(report['counts']));print(args.out/'report.html')
+            return 3 if args.strict and any(report['counts'].values()) else 0
         if args.command=='fixture': m,c=fixture(args.out);print(f'Fixture: {m}\nCues: {c}');return 0
         if args.command=='demo':
             if args.out.exists() and any(args.out.iterdir()):raise AuditError('Demo directory must be new or empty')

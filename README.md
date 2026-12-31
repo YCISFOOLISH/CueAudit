@@ -1,8 +1,41 @@
 # CueAudit · 音画契约审计器
 
-A small local-first prototype for filmmakers and music-animation developers: turn explicit director cues into auditable measurements of an **already rendered video**, not an automatic music editor. Read the actual decoded streams; identify configured audio peaks and picture changes in a specified area; report observed timing against creative intent and honestly abstain when evidence is ambiguous.
+[简体中文](README.zh-CN.md)
 
-## What problem does it solve?
+**Local video quality control, with an optional precise audio/visual cue-contract audit.** Inspect the actual exported file before uploading or delivering it. No API key, GPU, account, model weights, or network upload.
+
+## Quick preflight: no cue contract needed
+
+```shell
+python -m pip install .
+cueaudit inspect --media render.mp4 --out preflight
+cueaudit inspect --media render.mp4 --subtitles captions.srt --expect-audio --out delivery-check --strict
+```
+
+You can also use `python cueaudit.py inspect` directly after installing `requirements.txt`. FFmpeg and ffprobe must be installed separately (6+ recommended). The output is a standalone HTML review queue and structured JSON with source SHA-256, measurements and exact time ranges. Your media and subtitle text are neither copied into the report nor uploaded.
+
+| Automatic check | What it actually measures |
+|---|---|
+| Black frames | Near-black picture intervals (default ≥0.5 s) |
+| Freeze candidates | Near-static decoded pictures (default ≥2 s) |
+| Timing gaps | Inter-frame decoded PTS gaps >3× median interval |
+| Silence | All-channel signal below −50 dB for ≥2 s |
+| Audio levels | Integrated EBU R128 LUFS and true peak; configurable review ranges |
+| External SRT | Overlap, ordering, invalid intervals, overrun, too-short display, visible character rate |
+| Missing audio | An explicit error **only** if audio was required |
+
+A black fade, static title, deliberate silence or VFR shot may be correct. These are **review observations, not proof of defects**. Default audio ranges are generic preflight suggestions, not platform delivery certification. A clean report means only that the configured checks found no observations. `--strict` exits 3 if any review observation or explicit rule error exists, after saving the report; use this when your production pipeline expects all findings to be reviewed. Optional parameters include `--black-s`, `--freeze-s`, `--silence-s`, `--silence-db`, `--peak-db`, `--lufs-min`, `--lufs-max`, `--min-sub-s`, `--max-cps`, `--gap-factor`, and absolute stream indices. Run `cueaudit inspect --help` for all options.
+
+For a reproducible example, first run the existing synthetic demo, then scan its rendered file:
+
+```shell
+cueaudit demo --out demo_run
+cueaudit inspect --media demo_run/fixture/synthetic_fixture.mp4 --subtitles examples/preflight-demo.srt --out preflight_demo
+```
+
+The example intentionally contains sparse clicks and static pictures, plus overlapping/fast subtitles, so multiple review observations are expected. The fixture contains no protected music.
+
+## Advanced: verify director-defined A/V cues
 
 A timeline marker can be perfect while the actual encoded animation is late, the wrong object flashes, or a requested anticipation is intentionally early. CueAudit asks three separate questions: **did the declared audio feature occur near the plan; did the declared picture feature occur; and did their relationship match the intentional offset?** It does not claim semantic understanding or global novelty.
 
@@ -13,7 +46,7 @@ A timeline marker can be perfect while the actual encoded animation is late, the
 | `PLAN_SHIFT` | Pair relationship is aligned but placement differs from the original plan. |
 | `REVIEW` | Missing/ambiguous/boundary evidence or tolerance uncertainty; no fabricated synchronization verdict. |
 
-## Quick start (Windows / Linux / macOS)
+### Advanced audit quick start (Windows / Linux / macOS)
 
 Python 3.10+ and FFmpeg 6+ with `ffmpeg` and `ffprobe` in PATH. Install NumPy and Pillow. No API key, GPU, database, external uploads or model weights. Tested on Linux with Python 3.12 and FFmpeg 7.1.6; native Windows/macOS have **not** been tested. The commands below run in the directory containing `cueaudit.py`:
 
@@ -60,13 +93,13 @@ Return codes: 0 = report written; 2 = invalid input/unsupported timestamps/decod
 
 ## Actual limitations
 
-This MVP measures **observable proxies only**, not melody, mood, visual meaning, subject occlusion, artistic quality, causal sound-picture relations, or a universal beat grid. Thresholds, time windows and regions are supplied by the director; tuning may be content-specific. Continuous movement, multiple similarly strong peaks, low pixel contrast, edits that move an object outside a fixed ROI, gradual audio attacks, and transient compression can fool detectors. An observed visual frame is not a continuous-time event; one frame interval is the picture resolution, and decoded audio uses 5 ms bin midpoints. Ambiguity is a deterministic heuristic, not calibrated statistical confidence. Audio timestamp discontinuities, missing/non-monotone decoded PTS, sample-count mismatch and rotation metadata are explicitly rejected in v0.1. Audio streams must be contiguous; rotation-normalized export first. No multi-angle semantic matching, no live playback offset/hardware measurement, and no editor plugin yet. It decodes input twice for timestamp and content evidence, so it is read-only but not real-time. Thumbnails can be absent if the candidate is too weak or the bounded evidence cache discards it. Report JSON may contain visual thumbnails of your own media; share only when appropriate.
+The cue-contract audit measures **observable proxies only**, not melody, mood, visual meaning, subject occlusion, artistic quality, causal sound-picture relations, or a universal beat grid. Thresholds, time windows and regions are supplied by the director; tuning may be content-specific. Continuous movement, multiple similarly strong peaks, low pixel contrast, edits that move an object outside a fixed ROI, gradual audio attacks, and transient compression can fool detectors. An observed visual frame is not a continuous-time event; one frame interval is the picture resolution, and decoded audio uses 5 ms bin midpoints. Ambiguity is a deterministic heuristic, not calibrated statistical confidence. Audio timestamp discontinuities, missing/non-monotone decoded PTS, sample-count mismatch and rotation metadata are explicitly rejected by the cue-contract audit. Audio streams must be contiguous; rotation-normalized export first. No multi-angle semantic matching, no live playback offset/hardware measurement, and no editor plugin yet. It decodes input twice for timestamp and content evidence, so it is read-only but not real-time. Thumbnails can be absent if the candidate is too weak or the bounded evidence cache discards it. Report JSON may contain visual thumbnails of your own media; share only when appropriate.
 
-## Why it might merit an open-source project
+## Relationship to existing tools
 
-The adjacent tools are real: [beat-analyser](https://github.com/GeckoKing9/beat-analyser) checks cuts against beats; [Synchformer](https://github.com/v-iashin/Synchformer) estimates relative temporal offset with learned audio-visual features; [av-sync-detector](https://github.com/boraacer/av-sync-detector) fingerprints source/output streams for transport drift; [beat-analyzer](https://github.com/yadhusnair/beat-analyzer) marks and exports audio cut points. Especially close, [SenseNova video skill guide](https://github.com/OpenSenseNova/SenseNova-Skills/blob/main/skills/sn-code-video/references/music-and-beat-sync.md) already discusses comparing a cue with the actual frame's visual peak. Those projects demonstrate prior art, not a claim that no one has implemented this. Our **proposed niche** is an installable, small, explicit cue-contract verifier with ROI-scoped evidence, intentional pre/post timing, per-cue abstention, independent plan vs A/V residual, VFR-aware decoded timestamps and portable proof reports. A narrow, working tool is more credible than a novelty claim.
+The adjacent tools are real: [beat-analyser](https://github.com/GeckoKing9/beat-analyser) checks cuts against beats; [Synchformer](https://github.com/v-iashin/Synchformer) estimates relative temporal offset with learned audio-visual features; [av-sync-detector](https://github.com/boraacer/av-sync-detector) fingerprints source/output streams for transport drift; [beat-analyzer](https://github.com/yadhusnair/beat-analyzer) marks and exports audio cut points. Especially close, [SenseNova video skill guide](https://github.com/OpenSenseNova/SenseNova-Skills/blob/main/skills/sn-code-video/references/music-and-beat-sync.md) already discusses comparing a cue with the actual frame's visual peak. Those projects demonstrate prior art, not a claim that no one has implemented this. Our **distinct approach** combines a general preflight review queue with a small, explicit cue-contract verifier with ROI-scoped evidence, intentional pre/post timing, per-cue abstention, independent plan vs A/V residual, VFR-aware decoded timestamps and portable proof reports. A narrow, working tool is more credible than a novelty claim.
 
-Future work: real accepted benchmark clips with explicit permissions; import timeline cue files; threshold robustness under compression, gradual and compound events; object masks and motion-direction detectors; repair suggestions only with evidence. Invite real users and collect issue reports after the owner has decided to publish. A prototype alone is not evidence of adoption or eligibility for an OpenAI open-source grant.
+Future work: real accepted benchmark clips with explicit permissions; import timeline cue files; threshold robustness under compression, gradual and compound events; object masks and motion-direction detectors; repair suggestions only with evidence. For a new defect or feature request, open an Issue with a minimal synthetic reproduction, tool version, FFmpeg version, expected result and actual result. Do not include private media or credentials.
 
 ## Tests
 
@@ -74,6 +107,6 @@ Future work: real accepted benchmark clips with explicit permissions; import tim
 python -m unittest discover -s tests -v
 ```
 
-The synthetic CLI regression suite covers expected signs and pass/review states, intentional leading motion, ROI distractors, plan displacement, unknown/ambiguous events, VFR (frame count differs without changing the event time), independent common stream origin on delayed audio, a strict CI gate, refusal to overwrite reports, and rejecting unsupported/missing inputs. No protected music is included. FFmpeg evidence source: [ffprobe documentation](https://ffmpeg.org/ffprobe.html), [AVFrame documentation](https://ffmpeg.org/doxygen/trunk/structAVFrame.html).
+The preflight integration suite exercises actual encoded black intervals, end-of-file freezes, silence, true peak, clean reports, optional/required audio, VFR gaps and external subtitle checks. The original synthetic cue-contract suite covers expected signs and pass/review states, intentional leading motion, ROI distractors, plan displacement, unknown/ambiguous events, VFR (frame count differs without changing the event time), independent common stream origin on delayed audio, a strict CI gate, refusal to overwrite reports, and rejecting unsupported/missing inputs. No protected music is included. FFmpeg evidence source: [ffprobe documentation](https://ffmpeg.org/ffprobe.html), [AVFrame documentation](https://ffmpeg.org/doxygen/trunk/structAVFrame.html).
 
 See `README.zh-CN.md` for Chinese overview. Original code is provided under MIT, third-party tools remain under their own licenses. Do not commit proprietary clips or private reports to a public repo.

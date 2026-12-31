@@ -4,3 +4,7 @@ __pycache__/
 demo_run/
 demo-output*/
 *.f32
+build/
+dist/
+*.egg-info/
+preflight_demo/
