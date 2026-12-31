@@ -48,7 +48,7 @@ A timeline marker can be perfect while the actual encoded animation is late, the
 
 ### Advanced audit quick start (Windows / Linux / macOS)
 
-Python 3.10+ and FFmpeg 6+ with `ffmpeg` and `ffprobe` in PATH. Install NumPy and Pillow. No API key, GPU, database, external uploads or model weights. Tested on Linux with Python 3.12 and FFmpeg 7.1.6; native Windows/macOS have **not** been tested. The commands below run in the directory containing `cueaudit.py`:
+Python 3.10+ and FFmpeg 6+ with `ffmpeg` and `ffprobe` in PATH. Install NumPy and Pillow. No API key, GPU, database, external uploads or model weights. Verified on Linux and hosted Windows Server 2025 (Python 3.12, FFmpeg 9.1 on Windows): [v0.2.1 CI](https://github.com/YCISFOOLISH/CueAudit/actions/runs/52952694958) passed all 15 encoded regression tests on both operating systems, including Chinese filenames and intentionally silent media. Desktop Windows 11 installations, macOS, and production-scale media have not been independently validated. The commands below run in the directory containing `cueaudit.py`:
 
 ```shell
 python -m pip install -r requirements.txt

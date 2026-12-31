@@ -42,7 +42,7 @@ python cueaudit.py demo --out demo_run
 python cueaudit.py audit --media render.mp4 --cues cues.json --out my_report
 ```
 
-本工具只读原视频、不会上传内容、不会修改文件。默认 CPU 单线程、缩小至 192 像素宽分析。可使用 `--tempdir` 选择空间充足的磁盘，PCM 临时文件正常结束后清理。当前只在 Linux 验证，尚未实测用户的 Windows 或 i3 电脑。
+本工具只读原视频、不会上传内容、不会修改文件。默认 CPU 单线程、缩小至 192 像素宽分析。可使用 `--tempdir` 选择空间充足的磁盘，PCM 临时文件正常结束后清理。v0.2.1 已在 Linux 和 GitHub Windows Server 2025 环境各通过全部15项实码回归测试（含中文路径/无音轨视频），[实际 CI 记录](https://github.com/YCISFOOLISH/CueAudit/actions/runs/52952694958)。尚未在普通桌面 Win11、macOS 或低配置实机上完成独立性能测试。
 
 ## 契约含义
 

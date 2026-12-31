@@ -1,3 +1,9 @@
+# v0.2.1 cross-platform regression verification (2026-12-31)
+
+[GitHub Actions run 52952694958](https://github.com/YCISFOOLISH/CueAudit/actions/runs/52952694958), commit `3a09a2976a226c8077c0871bc517c99b1f2ef956`: Ubuntu and Windows Server 2025 jobs completed successfully. Windows Python 3.12.10 / FFmpeg and ffprobe 9.1: standalone Chinese/space-path and intentional-no-audio test 1/1; full suite 15/15 in 8.330 s. Ubuntu full suite 15/15 in 5.783 s. Local Linux full regression also passed 15/15. The initial Windows run exposed an actual PCM temporary-file sharing violation; v0.2.1 fixed it using bounded file reads rather than persistent mapped slices. No desktop Win11 or macOS hardware-performance claim. All fixtures synthetic.
+
+---
+
 # v0.2.0 actual CLI verification (2026-12-31)
 
 Linux, Python 3.12, FFmpeg 7.1.6. Full test suite exit 0. Both original cue-contract tests and new automatic preflight tests used genuinely encoded synthetic files.
