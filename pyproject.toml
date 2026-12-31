@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "cueaudit"
-version = "0.2.0"
+version = "0.2.1"
 description = "Local video preflight and decoded audio-visual cue-contract verification"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {file = "LICENSE"}
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = ["numpy>=1.24", "Pillow>=9.5"]
 keywords = ["video", "quality-control", "ffmpeg", "subtitles", "audio-visual"]
 

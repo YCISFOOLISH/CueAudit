@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1
+
+- Avoid lingering temporary PCM memory mappings on Windows; read only requested sample bins and close the file before cleanup. This addresses an actual Windows-hosted cue-audit failure.
+- Add Chinese/space-path and intentional no-audio regression coverage, Windows-hosted CI, and modern SPDX packaging metadata.
+
 ## 0.2.0
 
 - New cue-free `inspect` command for local video preflight with black/near-static picture intervals, actual PTS gaps, silence, whole-track integrated loudness and true peak, optional SRT timing/readability, and optional required audio.

@@ -10,7 +10,7 @@ import statistics
 import subprocess
 from pathlib import Path
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 NUM = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?"
 
 class QCError(RuntimeError):

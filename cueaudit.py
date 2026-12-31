@@ -23,7 +23,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 AUDIO_BIN_S = 0.005
 MAX_CUES = 500
 FEATURES_V = {"luma_rise", "luma_drop", "motion_peak", "red_rise"}
@@ -174,26 +174,29 @@ def audio_features(media:Path, a:dict, apts:np.ndarray, frames:list[dict], origi
         with raw.open('wb') as f:
             run(['ffmpeg','-hide_banner','-v','error','-threads',str(threads),'-i',str(media),'-map',f"0:{a['index']}",'-vn','-sn','-dn','-c:a','pcm_f32le','-f','f32le','-'],stdout=f,stderr=subprocess.PIPE)
         if raw.stat().st_size != n*nch*4:raise AuditError(f'Audio decode sample-count and timestamp count disagree: {raw.stat().st_size//(4*nch)} vs {n}; do not guess alignment')
-        samples=np.memmap(raw,dtype='<f4',mode='r',shape=(n,nch))
-        step=rate*AUDIO_BIN_S
-        results={}
-        for c in cues:
-            spec=c['audio']; t=c['expected_audio_s']; win=spec['window_ms']/1000
-            # Round boundaries separately, so 44.1 kHz remains 5ms on average.
-            k0=max(0,math.floor((t-win-start)/AUDIO_BIN_S)-1)
-            k1=min(math.floor((n-1)/step),math.ceil((t+win-start)/AUDIO_BIN_S)+1)
-            trace=[];prev=None
-            for k in range(k0,k1+1):
-                b0=round(k*step);b1=min(n,round((k+1)*step))
-                if b1<=b0:continue
-                x=samples[b0:b1]; rms=float(np.sqrt(np.mean(np.square(x,dtype=np.float64))))
-                tt=start+(b0+b1)/(2*rate)
-                score=None if prev is None and spec['feature']=='energy_onset' else (max(0,rms-prev) if spec['feature']=='energy_onset' else rms)
-                if score is not None and abs(tt-t)<=win+1e-9:
-                    trace.append({'t':round(tt,9),'score':round(score,8),'sample_bin_start':b0,'sample_bin_end_excl':b1})
-                prev=rms
-            results[c['id']]={'trace':trace,'result':candidates(trace,spec,c['ambiguity_ratio'],t,AUDIO_BIN_S*1000)}
-        del samples
+        # Read only requested PCM bins; no lingering memmap views can lock the temp file on Windows.
+        with raw.open('rb') as pcm:
+            step=rate*AUDIO_BIN_S
+            results={}
+            for c in cues:
+                spec=c['audio']; t=c['expected_audio_s']; win=spec['window_ms']/1000
+                # Round boundaries separately, so 44.1 kHz remains 5ms on average.
+                k0=max(0,math.floor((t-win-start)/AUDIO_BIN_S)-1)
+                k1=min(math.floor((n-1)/step),math.ceil((t+win-start)/AUDIO_BIN_S)+1)
+                trace=[];prev=None
+                for k in range(k0,k1+1):
+                    b0=round(k*step);b1=min(n,round((k+1)*step))
+                    if b1<=b0:continue
+                    pcm.seek(b0*nch*4)
+                    chunk=pcm.read((b1-b0)*nch*4)
+                    if len(chunk)!=(b1-b0)*nch*4:raise AuditError('Truncated decoded PCM while measuring features')
+                    x=np.frombuffer(chunk,dtype='<f4'); rms=float(np.sqrt(np.mean(np.square(x,dtype=np.float64))))
+                    tt=start+(b0+b1)/(2*rate)
+                    score=None if prev is None and spec['feature']=='energy_onset' else (max(0,rms-prev) if spec['feature']=='energy_onset' else rms)
+                    if score is not None and abs(tt-t)<=win+1e-9:
+                        trace.append({'t':round(tt,9),'score':round(score,8),'sample_bin_start':b0,'sample_bin_end_excl':b1})
+                    prev=rms
+                results[c['id']]={'trace':trace,'result':candidates(trace,spec,c['ambiguity_ratio'],t,AUDIO_BIN_S*1000)}
     return results,{'stream_index':a['index'],'sample_rate_hz':rate,'channels':nch,'decoded_samples_per_channel':n,'start_s':start,'duration_s':n/rate,'audio_pts_drift_ms':drift*1000,'audio_bin_ms':AUDIO_BIN_S*1000}
 
 def jpeg_pair(prev: bytes, cur: bytes,w:int,h:int, r:tuple[int,int,int,int])->str:
